@@ -11,6 +11,7 @@ namespace getsetdb {
         std::string fileName;
         std::unordered_map<std::string, long> index;
         std::string scanGet(std::ifstream &file, const std::string &key);
+
     public:
         KeyValueDB(const std::string &fName);
 
@@ -21,4 +22,4 @@ namespace getsetdb {
 
 } // namespace getsetdb
 
-#endif
+#endif // KEYVALUEDB_H

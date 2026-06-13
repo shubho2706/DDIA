@@ -1,18 +1,25 @@
 #include <iostream>
 #include <string>
 #include <sstream>
-#include "KeyValueDB.h"
+
+#include "IReader.h"
+#include "IWriter.h"
+#include "src/reader/DefaultReader.h"
+#include "src/writer/DefaultWriter.h"
 
 using namespace std;
 using namespace getsetdb;
 
 int main() {
-    KeyValueDB db("data.db");
+    SegmentManagerPtr segmentManagerPtr = std::make_shared<SegmentManager>();
+    IWriter *writer = new DefaultWriter(segmentManagerPtr);
+    IReader *reader = new DefaultReader(segmentManagerPtr);
 
     cout << "Simple Key-Value DB CLI\n";
     cout << "Commands:\n";
     cout << "  set <key> <value>\n";
     cout << "  get <key>\n";
+    cout << "  merge \n";
     cout << "  exit\n\n";
 
     while (true) {
@@ -43,7 +50,12 @@ int main() {
                 continue;
             }
 
-            db.set(key, value);
+
+
+            // db.set(key, value);
+            writer->put(key, value);
+
+
             cout << "OK\n";
             continue;
         }
@@ -58,7 +70,8 @@ int main() {
                 continue;
             }
 
-            string value = db.get(key);
+            // string value = db.get(key);
+            string value = reader->get(key);
             if (value.empty()) {
                 cout << "(not found)\n";
             } else {
@@ -66,10 +79,15 @@ int main() {
             }
             continue;
         }
+        if(command  == "merge") {
+            bool mergeResult = segmentManagerPtr->mergeSegments();
+            cout << mergeResult << "\n";
+            continue;
+         }
 
         // ---------------- UNKNOWN COMMAND ----------------
         cout << "Unknown command: " << command << "\n";
-        cout << "Commands: set, get, exit\n";
+        cout << "Commands: set, get, merge, exit\n";
     }
 
     return 0;
